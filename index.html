@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Third Party Frog Emoji Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive;
+            background: linear-gradient(to bottom, #87CEEB, #1E90FF);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-container {
+            width: 90%;
+            max-width: 800px;
+            height: 90vh;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+        }
+
+        .game-info {
+            display: flex;
+            gap: 20px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: bold;
+        }
+
+        .game-board {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .lily-pad {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 30px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .lily-pad:hover {
+            transform: scale(1.1);
+        }
+
+        .green-lily-pad {
+            background: radial-gradient(circle, #4CAF50, #2E7D32);
+        }
+
+        .green-neon-lily-pad {
+            background: radial-gradient(circle, #00FF00, #008000);
+            box-shadow: 0 0 15px #00FF00, 0 4px 8px rgba(0, 0, 0, 0.2);
+            animation: neon-glow 1.5s infinite alternate;
+        }
+
+        @keyframes neon-glow {
+            from {
+                box-shadow: 0 0 15px #00FF00, 0 4px 8px rgba(0, 0, 0, 0.2);
+            }
+            to {
+                box-shadow: 0 0 25px #00FF00, 0 4px 8px rgba(0, 0, 0, 0.2);
+            }
+        }
+
+        .pink-lily-pad {
+            background: radial-gradient(circle, #FF69B4, #C71585);
+        }
+
+        .changing-lily-pad {
+            animation: color-change 2s infinite;
+        }
+
+        @keyframes color-change {
+            0% { background: radial-gradient(circle, #FF5722, #D84315); }
+            25% { background: radial-gradient(circle, #2196F3, #0D47A1); }
+            50% { background: radial-gradient(circle, #FFEB3B, #F57F17); }
+            75% { background: radial-gradient(circle, #9C27B0, #4A148C); }
+            100% { background: radial-gradient(circle, #FF5722, #D84315); }
+        }
+
+        .frog {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            font-size: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.5s ease;
+            z-index: 10;
+        }
+
+        .ex-frog {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            font-size: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 5;
+        }
+
+        .tongue {
+            position: absolute;
+            height: 5px;
+            background: #FF6B6B;
+            transform-origin: left center;
+            z-index: 4;
+            transition: all 0.3s ease;
+        }
+
+        .game-over-screen, .level-complete-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            z-index: 100;
+            display: none;
+        }
+
+        .game-over-screen h2, .level-complete-screen h2 {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .game-over-screen button, .level-complete-screen button {
+            padding: 10px 20px;
+            font-size: 1.2em;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .game-over-screen button:hover, .level-complete-screen button:hover {
+            background: #45a049;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #f0f;
+            animation: confetti-fall 3s linear forwards;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .firecracker {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            animation: firecracker-explode 1s ease-out forwards;
+        }
+
+        @keyframes firecracker-explode {
+            0% {
+                transform: scale(0);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(20);
+                opacity: 0;
+            }
+        }
+
+        .ai-voice {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            z-index: 50;
+            display: none;
+            max-width: 80%;
+            text-align: center;
+        }
+
+        .timer-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 5px;
+            background: #FF5722;
+            transition: width 0.1s linear;
+            z-index: 20;
+        }
+
+        .life-icon {
+            color: #FF5722;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <div class="game-info">
+                <div class="info-item">
+                    <span>Level:</span>
+                    <span id="level">1</span>
+                </div>
+                <div class="info-item">
+                    <span class="life-icon">❤️</span>
+                    <span id="lives">3</span>
+                </div>
+                <div class="info-item">
+                    <span>Score:</span>
+                    <span id="score">0</span>
+                </div>
+            </div>
+            <div class="info-item">
+                <span>Time:</span>
+                <span id="timer">30</span>s
+            </div>
+        </div>
+        <div class="game-board" id="gameBoard">
+            <div class="timer-bar" id="timerBar"></div>
+            <div class="frog" id="frog">🐸</div>
+            <div class="ai-voice" id="aiVoice"></div>
+            <div class="game-over-screen" id="gameOverScreen">
+                <h2>Game Over!</h2>
+                <p>Your final score: <span id="finalScore">0</span></p>
+                <button id="restartBtn">Play Again</button>
+            </div>
+            <div class="level-complete-screen" id="levelCompleteScreen">
+                <h2>Level Complete!</h2>
+                <p>Congratulations! Moving to next level.</p>
+                <button id="nextLevelBtn">Next Level</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game variables
+        let level = 1;
+        let lives = 3;
+        let score = 0;
+        let timeLeft = 30;
+        let gameActive = true;
+        let frogPosition = { x: 50, y: 50 };
+        let lilyPads = [];
+        let exFrogs = [];
+        let gameTimer;
+        let timerInterval;
+        let aiVoiceTimeout;
+
+        // DOM elements
+        const gameBoard = document.getElementById('gameBoard');
+        const frog = document.getElementById('frog');
+        const levelDisplay = document.getElementById('level');
+        const livesDisplay = document.getElementById('lives');
+        const scoreDisplay = document.getElementById('score');
+        const timerDisplay = document.getElementById('timer');
+        const timerBar = document.getElementById('timerBar');
+        const aiVoice = document.getElementById('aiVoice');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+        const levelCompleteScreen = document.getElementById('levelCompleteScreen');
+        const finalScoreDisplay = document.getElementById('finalScore');
+        const restartBtn = document.getElementById('restartBtn');
+        const nextLevelBtn = document.getElementById('nextLevelBtn');
+
+        // Sound effects (using Web Audio API for simplicity)
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(frequency, duration, type = 'sine') {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.type = type;
+            oscillator.frequency.value = frequency;
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+
+        function playJumpSound() {
+            playSound(400, 0.2);
+        }
+
+        function playCaughtSound() {
+            playSound(150, 0.5, 'sawtooth');
+        }
+
+        function playLevelCompleteSound() {
+            playSound(523.25, 0.2); // C5
+            setTimeout(() => playSound(659.25, 0.2), 200); // E5
+            setTimeout(() => playSound(783.99, 0.4), 400); // G5
+        }
+
+        function playGameOverSound() {
+            playSound(220, 0.5, 'square');
+            setTimeout(() => playSound(110, 0.8, 'square'), 300);
+        }
+
+        // AI voice messages
+        function showAIVoice(message) {
+            clearTimeout(aiVoiceTimeout);
+            aiVoice.textContent = message;
+            aiVoice.style.display = 'block';
+            
+            aiVoiceTimeout = setTimeout(() => {
+                aiVoice.style.display = 'none';
+            }, 3000);
+        }
+
+        // Initialize game
+        function initGame() {
+            level = 1;
+            lives = 3;
+            score = 0;
+            updateDisplay();
+            startLevel();
+        }
+
+        // Update display
+        function updateDisplay() {
+            levelDisplay.textContent = level;
+            livesDisplay.textContent = lives;
+            scoreDisplay.textContent = score;
+            timerDisplay.textContent = timeLeft;
+            timerBar.style.width = `${(timeLeft / 30) * 100}%`;
+        }
+
+        // Start level
+        function startLevel() {
+            gameActive = true;
+            timeLeft = 30 + (level * 5); // Increase time with each level
+            updateDisplay();
+            
+            // Clear previous level elements
+            document.querySelectorAll('.lily-pad, .ex-frog, .tongue').forEach(el => el.remove());
+            lilyPads = [];
+            exFrogs = [];
+            
+            // Position frog at start
+            frogPosition = { x: 50, y: gameBoard.offsetHeight - 100 };
+            updateFrogPosition();
+            
+            // Generate lily pads
+            generateLilyPads();
+            
+            // Generate ex frogs
+            generateExFrogs();
+            
+            // Start timer
+            clearInterval(timerInterval);
+            timerInterval = setInterval(updateTimer, 1000);
+            
+            // Show AI voice message
+            showAIVoice(`Level ${level}! Click only on green lily pads. Avoid the ex frogs!`);
+        }
+
+        // Generate lily pads
+        function generateLilyPads() {
+            const boardWidth = gameBoard.offsetWidth;
+            const boardHeight = gameBoard.offsetHeight;
+            const padCount = 10 + (level * 2); // Increase pads with each level
+            
+            // Create starting lily pad
+            createLilyPad(50, boardHeight - 100, 'green-lily-pad', true);
+            
+            // Create random lily pads
+            for (let i = 0; i < padCount; i++) {
+                const x = Math.random() * (boardWidth - 100) + 50;
+                const y = Math.random() * (boardHeight - 200) + 50;
+                
+                // Determine pad type
+                let padType = 'green-lily-pad';
+                if (Math.random() < 0.2) padType = 'green-neon-lily-pad'; // 20% chance for neon pad
+                if (Math.random() < 0.3) padType = 'changing-lily-pad'; // 30% chance for changing pad
+                
+                // Create exit pad (pink) at the top
+                if (i === padCount - 1) {
+                    createLilyPad(boardWidth / 2, 50, 'pink-lily-pad', true);
+                } else {
+                    createLilyPad(x, y, padType, false);
+                }
+            }
+        }
+
+        // Create lily pad
+        function createLilyPad(x, y, type, isPath) {
+            const lilyPad = document.createElement('div');
+            lilyPad.className = `lily-pad ${type}`;
+            lilyPad.style.left = `${x}px`;
+            lilyPad.style.top = `${y}px`;
+            
+            if (type === 'green-lily-pad' || type === 'green-neon-lily-pad') {
+                lilyPad.textContent = '🍀';
+            } else if (type === 'pink-lily-pad') {
+                lilyPad.textContent = '🚪';
+            } else {
+                lilyPad.textContent = '❓';
+            }
+            
+            lilyPad.addEventListener('click', () => handleLilyPadClick(lilyPad, type));
+            
+            gameBoard.appendChild(lilyPad);
+            lilyPads.push({ element: lilyPad, x, y, type, isPath });
+        }
+
+        // Generate ex frogs
+        function generateExFrogs() {
+            const frogCount = Math.min(3 + Math.floor(level / 3), 10); // Increase frogs with each level, max 10
+            
+            for (let i = 0; i < frogCount; i++) {
+                const x = Math.random() * (gameBoard.offsetWidth - 100) + 50;
+                const y = Math.random() * (gameBoard.offsetHeight - 200) + 50;
+                createExFrog(x, y);
+            }
+        }
+
+        // Create ex frog
+        function createExFrog(x, y) {
+            const exFrog = document.createElement('div');
+            exFrog.className = 'ex-frog';
+            exFrog.style.left = `${x}px`;
+            exFrog.style.top = `${y}px`;
+            exFrog.textContent = '🐸💔';
+            
+            gameBoard.appendChild(exFrog);
+            
+            // Create tongue
+            const tongue = document.createElement('div');
+            tongue.className = 'tongue';
+            tongue.style.left = `${x + 25}px`;
+            tongue.style.top = `${y + 25}px`;
+            tongue.style.width = '0px';
+            
+            gameBoard.appendChild(tongue);
+            
+            exFrogs.push({ element: exFrog, tongue, x, y });
+            
+            // Animate tongue
+            animateTongue(exFrogs[exFrogs.length - 1]);
+        }
+
+        // Animate tongue
+        function animateTongue(frog) {
+            if (!gameActive) return;
+            
+            const extendTongue = () => {
+                if (!gameActive) return;
+                
+                // Calculate distance to frog
+                const dx = frogPosition.x - frog.x;
+                const dy = frogPosition.y - frog.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                // Calculate angle
+                const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+                
+                // Set tongue rotation and length
+                frog.tongue.style.transform = `rotate(${angle}deg)`;
+                frog.tongue.style.width = `${Math.min(distance, 150)}px`;
+                
+                // Check if frog is caught
+                if (distance < 50 && frog.tongue.style.width !== '0px') {
+                    // Check if player is on a neon pad (safe)
+                    const onNeonPad = lilyPads.some(pad => 
+                        pad.type === 'green-neon-lily-pad' && 
+                        Math.abs(pad.x - frogPosition.x) < 30 && 
+                        Math.abs(pad.y - frogPosition.y) < 30
+                    );
+                    
+                    if (!onNeonPad) {
+                        loseLife();
+                    }
+                }
+                
+                // Retract tongue
+                setTimeout(() => {
+                    frog.tongue.style.width = '0px';
+                    
+                    // Schedule next tongue extension
+                    if (gameActive) {
+                        setTimeout(extendTongue, 1000 + Math.random() * 2000);
+                    }
+                }, 500);
+            };
+            
+            // Start first tongue extension after delay
+            setTimeout(extendTongue, 1000 + Math.random() * 3000);
+        }
+
+        // Handle lily pad click
+        function handleLilyPadClick(lilyPad, type) {
+            if (!gameActive) return;
+            
+            const rect = lilyPad.getBoundingClientRect();
+            const boardRect = gameBoard.getBoundingClientRect();
+            const x = rect.left - boardRect.left + rect.width / 2;
+            const y = rect.top - boardRect.top + rect.height / 2;
+            
+            // Check if it's a valid pad
+            if (type === 'green-lily-pad' || type === 'green-neon-lily-pad' || type === 'pink-lily-pad') {
+                frogPosition = { x, y };
+                updateFrogPosition();
+                playJumpSound();
+                
+                // Add score
+                score += 10;
+                updateDisplay();
+                
+                // Check if reached exit (pink pad)
+                if (type === 'pink-lily-pad') {
+                    completeLevel();
+                }
+            } else {
+                // Wrong pad clicked
+                showAIVoice("Wrong pad! Only click on green lily pads!");
+                playCaughtSound();
+                loseLife();
+            }
+        }
+
+        // Update frog position
+        function updateFrogPosition() {
+            frog.style.left = `${frogPosition.x - 25}px`;
+            frog.style.top = `${frogPosition.y - 25}px`;
+        }
+
+        // Lose life
+        function loseLife() {
+            lives--;
+            updateDisplay();
+            
+            if (lives <= 0) {
+                gameOver();
+            } else {
+                showAIVoice(`Oh no! You got caught! ${lives} lives remaining.`);
+                
+                // Reset frog position
+                frogPosition = { x: 50, y: gameBoard.offsetHeight - 100 };
+                updateFrogPosition();
+            }
+        }
+
+        // Update timer
+        function updateTimer() {
+            timeLeft--;
+            updateDisplay();
+            
+            if (timeLeft <= 0) {
+                gameOver();
+            } else if (timeLeft <= 10) {
+                showAIVoice(`Hurry up! Only ${timeLeft} seconds left!`);
+            }
+        }
+
+        // Complete level
+        function completeLevel() {
+            gameActive = false;
+            clearInterval(timerInterval);
+            
+            // Bonus points for time remaining
+            score += timeLeft * 5;
+            updateDisplay();
+            
+            // Show level complete screen
+            levelCompleteScreen.style.display = 'flex';
+            
+            // Play sound
+            playLevelCompleteSound();
+            
+            // Create celebration effects
+            createCelebrationEffects();
+        }
+
+        // Create celebration effects (confetti and firecrackers)
+        function createCelebrationEffects() {
+            // Create confetti
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = `${Math.random() * 100}%`;
+                    confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                    confetti.style.animationDuration = `${Math.random() * 2 + 2}s`;
+                    gameBoard.appendChild(confetti);
+                    
+                    // Remove confetti after animation
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 50);
+            }
+            
+            // Create firecrackers
+            for (let i = 0; i < 10; i++) {
+                setTimeout(() => {
+                    const firecracker = document.createElement('div');
+                    firecracker.className = 'firecracker';
+                    firecracker.style.left = `${Math.random() * 100}%`;
+                    firecracker.style.top = `${Math.random() * 100}%`;
+                    firecracker.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                    gameBoard.appendChild(firecracker);
+                    
+                    // Remove firecracker after animation
+                    setTimeout(() => firecracker.remove(), 1000);
+                }, i * 200);
+            }
+        }
+
+        // Game over
+        function gameOver() {
+            gameActive = false;
+            clearInterval(timerInterval);
+            
+            finalScoreDisplay.textContent = score;
+            gameOverScreen.style.display = 'flex';
+            
+            playGameOverSound();
+        }
+
+        // Next level
+        function nextLevel() {
+            level++;
+            levelCompleteScreen.style.display = 'none';
+            startLevel();
+        }
+
+        // Restart game
+        function restartGame() {
+            gameOverScreen.style.display = 'none';
+            initGame();
+        }
+
+        // Event listeners
+        nextLevelBtn.addEventListener('click', nextLevel);
+        restartBtn.addEventListener('click', restartGame);
+
+        // Initialize game on load
+        window.addEventListener('load', initGame);
+    </script>
+</body>
+</html>
